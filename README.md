@@ -4,6 +4,10 @@ Proyecto de ingeniería de datos que consume información de la API pública del
 
 > **Nota:** Este README describe la arquitectura y la estructura compartidas del proyecto. Las opciones exactas de `compose.yaml`, los nombres de variables de `.env` y la semántica de los campos deben verificarse contra la versión local de los archivos. La columna `date` se utiliza como fecha del registro; no se presupone que represente necesariamente la fecha de reporte ciudadano.
 
+## Artículo en Medium
+
+[Del Bachómetro de Hermosillo a un pronóstico semanal con Docker](https://medium.com/@jgamezl/del-bach%C3%B3metro-de-hermosillo-a-un-pron%C3%B3stico-semanal-con-docker-c5af77e3f76a)
+
 ## Arquitectura
 
 ![Diagrama de arquitectura](arquitectura.svg)
