@@ -1,0 +1,80 @@
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysqladmin ping -h 127.0.0.1 -u \"$${MYSQL_USER}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  app:
+    build: ./app
+    profiles:
+      - manual
+    environment: &db_environment
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE}
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scheduler:
+    build: ./app
+    command: ["python", "scheduler.py"]
+    environment:
+      <<: *db_environment
+      SCHEDULE_TIMEZONE: America/Hermosillo
+      SCHEDULE_HOUR: 13
+      SCHEDULE_MINUTE: 0
+    volumes:
+      - ./reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  dashboard:
+    build: ./dashboard
+    ports:
+      - "8050:8050"
+    environment:
+      <<: *db_environment
+    volumes:
+      - forecast_models:/models:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  trainer:
+    build: ./dashboard
+    profiles:
+      - manual
+    command: ["python", "train_forecast.py"]
+    environment:
+      <<: *db_environment
+    volumes:
+      - forecast_models:/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  forecast_models:

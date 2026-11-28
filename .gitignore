@@ -1,0 +1,18 @@
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Archivos generados por la ingesta y el entrenamiento
+/reports/
+/models/
+
+# Metadatos de macOS
+.DS_Store
